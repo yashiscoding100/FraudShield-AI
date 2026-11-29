@@ -1,71 +1,79 @@
-# 🛡️ FraudShield: AI-Powered Fraud Detection Engine
+# FraudShield: AI-Powered Fraud Detection & Regulatory Compliance Platform
 
-**FraudShield** is an end-to-end, production-grade fraud detection platform built for FinTech applications. It addresses the fundamental challenges of transaction fraud: **extreme class imbalance (0.172%)**, **adversarial distribution shifts**, **strict latency constraints (<50ms)**, and **explainability for compliance and fraud operations teams**.
+[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://fraudshield-ai100.streamlit.app)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-blue.svg)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-green.svg)](https://fastapi.tiangolo.com)
+[![XGBoost](https://img.shields.io/badge/XGBoost-2.0+-red.svg)](https://xgboost.readthedocs.io/)
 
----
+**Live Application Demo:** [fraudshield-ai100.streamlit.app](https://fraudshield-ai100.streamlit.app)
 
-## 🏗️ System Architecture
-
-```
-                                  ┌────────────────────────────────────────┐
-                                  │   Incoming Transaction Stream          │
-                                  └──────────────────┬─────────────────────┘
-                                                     │
-                                                     ▼
-                                  ┌────────────────────────────────────────┐
-                                  │   Feature Engineering & Scaling        │
-                                  │   - Log RobustScaler                   │
-                                  │   - Cyclical Hour Embeddings           │
-                                  │   - Multi-component L2 Anomaly Norm   │
-                                  └──────────┬───────────────────┬─────────┘
-                                             │                   │
-                        ┌────────────────────┘                   └────────────────────┐
-                        ▼                                                             ▼
-         ┌──────────────────────────────┐                              ┌──────────────────────────────┐
-         │  Supervised XGBoost Engine   │                              │ Unsupervised Isolation Forest│
-         │  - scale_pos_weight tuning   │                              │ - Fit on legitimate baseline │
-         │  - Isotonic Prob Calibration │                              │ - Out-of-distribution flags  │
-         └──────────────┬───────────────┘                              └──────────────┬───────────────┘
-                        │                                                             │
-                        │ P(Fraud)                                      Anomaly Score │
-                        └────────────────────┬───────────────────┬────────────────────┘
-                                             ▼                   ▼
-                                  ┌────────────────────────────────────────┐
-                                  │         Hybrid Risk Engine             │
-                                  │  Risk = α · P(Fraud) + β · Anomaly     │
-                                  │  Output: Score (0-100) & Action Tier   │
-                                  └──────────────────┬─────────────────────┘
-                                                     │
-                        ┌────────────────────────────┴─────────────────────────────┐
-                        ▼                                                          ▼
-         ┌──────────────────────────────┐                           ┌──────────────────────────────┐
-         │     TreeSHAP Attribution     │                           │   Investigator AI Dossier    │
-         │   Extracts local feature     │                           │  Synthesizes natural-language│
-         │   attributions per txn       │                           │  briefings & action checklist│
-         └──────────────┬───────────────┘                           └──────────────┬───────────────┘
-                        │                                                          │
-                        └────────────────────────────┬─────────────────────────────┘
-                                                     ▼
-                                  ┌────────────────────────────────────────┐
-                                  │   FastAPI Microservice & Dashboard     │
-                                  │   - Sub-50ms REST Endpoint             │
-                                  │   - Streamlit Operations Center        │
-                                  └────────────────────────────────────────┘
-```
+**FraudShield** is an end-to-end, production-grade fraud detection platform built for Tier-1 FinTech applications. It addresses the fundamental challenges of transaction fraud: **extreme class imbalance (0.172%)**, **adversarial distribution shifts**, **strict latency constraints (<15ms)**, and **statutory explainability under federal banking regulations (FinCEN SAR, BSA/AML, Regulation E)**.
 
 ---
 
-## 📊 Benchmark Evaluation Results (Unseen Test Set: 42,722 Transactions)
+## System Architecture
+
+```
+                                  +------------------------------------------+
+                                  |       Incoming Transaction Stream        |
+                                  +--------------------+---------------------+
+                                                       |
+                                                       v
+                                  +------------------------------------------+
+                                  |      Feature Engineering & Scaling       |
+                                  |      - Log RobustScaler                  |
+                                  |      - Cyclical Hour Embeddings          |
+                                  |      - Multi-component L2 Anomaly Norm   |
+                                  +---------+----------------------+---------+
+                                            |                      |
+                        +-------------------+                      +-------------------+
+                        v                                                              v
+         +------------------------------+                               +------------------------------+
+         |  Supervised XGBoost Engine   |                               | Unsupervised Isolation Forest|
+         |  - scale_pos_weight tuning   |                               | - Fit on legitimate baseline |
+         |  - Isotonic Prob Calibration |                               | - Out-of-distribution flags  |
+         +--------------+---------------+                               +--------------+---------------+
+                        |                                                              |
+                        | P(Fraud)                                      Anomaly Score  |
+                        +-------------------+                      +-------------------+
+                                            v                      v
+                                  +------------------------------------------+
+                                  |           Hybrid Risk Engine             |
+                                  |    Risk = alpha * P(Fraud) + beta * Anom |
+                                  |    Output: Score (0-100) & Action Tier   |
+                                  +--------------------+---------------------+
+                                                       |
+                        +------------------------------+-------------------------------+
+                        v                                                              v
+         +------------------------------+                               +------------------------------+
+         |     TreeSHAP Attribution     |                               |   Compliance RAG Copilot     |
+         |   Extracts local feature     |                               |  Synthesizes FinCEN SAR Form |
+         |   attributions per txn       |                               |  111 filings & deadlines     |
+         +--------------+---------------+                               +--------------+---------------+
+                        |                                                              |
+                        +------------------------------+-------------------------------+
+                                                       v
+                                  +------------------------------------------+
+                                  |     FastAPI Microservice & Dashboard     |
+                                  |     - Sub-15ms REST Endpoint             |
+                                  |     - Microsoft Fluent Enterprise UI     |
+                                  +------------------------------------------+
+```
+
+---
+
+## Benchmark Evaluation Results (Unseen Test Set: 42,722 Transactions)
 
 | Metric | FraudShield Performance | Industry / Interview Context |
 | :--- | :--- | :--- |
 | **PR-AUC (Precision-Recall AUC)** | **0.8081** | Primary metric for 0.172% extreme class imbalance |
 | **ROC-AUC** | **0.9749** | Overall ranking capability across all thresholds |
 | **Optimal F1-Score** | **0.8194** | Harmonic mean of Precision (84.3%) and Recall (79.7%) |
-| **Recall @ 0.1% FPR** | **85.14%** | Catches 85.1% of all fraud attacks with $\le 1$ false alarm per 1,000 txns |
+| **Recall @ 0.1% FPR** | **85.14%** | Catches 85.1% of all fraud attacks with <= 1 false alarm per 1,000 txns |
 | **False Positive Rate (FPR)** | **0.025%** | Only 11 false alarms across 42,648 legitimate test transactions |
 
-### Test Set Confusion Matrix (at optimal $F_1$ threshold = 0.40)
+### Test Set Confusion Matrix (at optimal F1 threshold = 0.40)
 * **True Negatives (Legitimate Approved):** 42,637
 * **True Positives (Fraud Blocked):** 59 (out of 74 total test frauds)
 * **False Positives (Legitimate Challenged):** 11
@@ -73,7 +81,7 @@
 
 ---
 
-## ⚡ Multi-Million Scale Benchmark (1,000,000 Transactions)
+## Multi-Million Scale Benchmark (1,000,000 Transactions)
 
 In addition to the natural European benchmark, FraudShield includes an enterprise-scale synthetic stream generator implementing the **PaySim / Sparkov multi-agent architecture** (modeling account takeover, card testing, and balance accounting invariants).
 
@@ -88,7 +96,7 @@ In addition to the natural European benchmark, FraudShield includes an enterpris
 
 ---
 
-## 🎯 Key Engineering Innovations
+## Key Engineering Innovations
 
 ### 1. Handling Extreme Class Imbalance (0.172%)
 - In the European Credit Card benchmark (284,807 txns, 492 frauds), a naive classifier predicting non-fraud achieves **99.828% accuracy while missing every single fraudster**.
@@ -104,26 +112,29 @@ In addition to the natural European benchmark, FraudShield includes an enterpris
 - Isolation Forests identify **novel, zero-day attacks** (e.g. abnormal transaction vectors that do not match past training examples).
 
 ### 4. TreeSHAP Local Explainability
-- For every flagged transaction, TreeSHAP computes the exact Shapley contribution of every feature in $O(TLD^2)$ time.
-- Operations teams see the top positive drivers pushing a transaction into review rather than a black-box decision.
+- For every flagged transaction, TreeSHAP computes the exact Shapley contribution of every feature in sub-millisecond C++ execution.
+- Operations teams see the top positive drivers pushing a transaction into review rather than a black-box decision, satisfying federal Adverse Action Notice requirements.
 
-### 5. Automated Investigator Dossiers & Compliance RAG
-- **RAG Architecture:** Embeds internal FinTech compliance policies (Bank Secrecy Act / AML, Regulation E 12 CFR Part 1005, FinCEN SAR mandatory reporting rules under 31 CFR Section 1020.320, and Account Takeover incident playbooks).
+### 5. Automated Regulatory Compliance RAG Copilot
+- **RAG Architecture:** Embeds internal FinTech compliance policies (Bank Secrecy Act / AML, Regulation E 12 CFR Part 1005, FinCEN SAR mandatory reporting rules under 31 CFR § 1020.320, and Account Takeover incident playbooks).
 - **Automated Filing Synthesis:** When high risk is detected, the semantic vector retriever pulls the exact legal statutes, checks SAR thresholds, and synthesizes an audit-ready compliance report with explicit filing deadlines (e.g. 30 calendar days for FinCEN Form 111).
 
 ---
 
-## 🚀 Quick Start
+## Quick Start
 
 ### 1. Environment Setup
 ```bash
-# Clone and navigate
-cd FraudShield
+# Clone the repository
+git clone https://github.com/yashiscoding100/FraudShield-AI.git
+cd FraudShield-AI
 
-# Activate virtual environment
-.\venv\Scripts\activate
+# Create and activate virtual environment
+python -m venv venv
+.\venv\Scripts\activate   # Windows
+# source venv/bin/activate # Linux/Mac
 
-# Install dependencies (if not already installed)
+# Install dependencies
 pip install -r requirements.txt
 ```
 
@@ -143,14 +154,14 @@ python -m uvicorn src.api:app --reload --port 8000
 
 ### 4. Launch the Operations Console (Streamlit)
 ```bash
-streamlit run dashboard/app.py
+streamlit run streamlit_app.py
 ```
-Test real benchmark frauds against normal transactions, inspect SHAP waterfall plots, and view live investigator dossiers.
+Live demo available at: [fraudshield-ai100.streamlit.app](https://fraudshield-ai100.streamlit.app)
 
 ---
 
-## 🧪 Testing Suite
+## Testing Suite
 ```bash
 pytest tests/ -v
 ```
-Verifies feature pipeline invariants, null safety, probability bounds, and API schema compliance.
+All 10 automated unit tests verify feature pipeline invariants, null safety, probability bounds, and API schema compliance.
