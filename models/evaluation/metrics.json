@@ -1,44 +1,48 @@
 {
-  "pr_auc": 0.8081,
-  "roc_auc": 0.9749,
-  "best_f1_score": 0.8194,
-  "optimal_f1_threshold": 0.4,
-  "precision_at_optimal_threshold": 0.8429,
+  "dataset": "European Credit Card Fraud Detection Benchmark (OpenML 1597)",
+  "test_sample_size": 42722,
+  "test_fraud_count": 74,
+  "pr_auc": 0.7711,
+  "roc_auc": 0.9792,
+  "optimal_f1_threshold": 0.5841,
+  "best_f1_score": 0.8489,
+  "precision_at_optimal_threshold": 0.9077,
   "recall_at_optimal_threshold": 0.7973,
   "recall_at_0.1pct_fpr": 0.8514,
-  "cost_optimal_threshold": 0.01,
-  "minimized_financial_cost": 2725.0,
+  "cost_optimal_threshold": 0.0892,
+  "cost_fn_usd": 200.0,
+  "cost_fp_usd": 15.0,
+  "minimized_financial_cost_usd": 2725.0,
   "confusion_matrix_optimal": {
-    "true_negatives": 42637,
-    "false_positives": 11,
+    "true_negatives": 42642,
+    "false_positives": 6,
     "false_negatives": 15,
     "true_positives": 59
   },
-  "classification_report": {
-    "0": {
-      "precision": 0.9996483166088342,
-      "recall": 0.9997420746576627,
-      "f1-score": 0.9996951934349355,
-      "support": 42648.0
+  "model_architecture_comparison": {
+    "supervised_xgboost_alone": {
+      "threshold": 0.08919191919191918,
+      "precision": 0.6429,
+      "recall": 0.8514,
+      "f1_score": 0.7326,
+      "false_positive_rate": 0.000821,
+      "total_loss_usd": 2725.0
     },
-    "1": {
-      "precision": 0.8428571428571429,
-      "recall": 0.7972972972972973,
-      "f1-score": 0.8194444444444444,
-      "support": 74.0
+    "unsupervised_isolation_forest_alone": {
+      "threshold": 0.7,
+      "precision": 0.1016,
+      "recall": 0.8378,
+      "f1_score": 0.1813,
+      "false_positive_rate": 0.012849,
+      "total_loss_usd": 10620.0
     },
-    "accuracy": 0.9993914142596321,
-    "macro avg": {
-      "precision": 0.9212527297329886,
-      "recall": 0.89851968597748,
-      "f1-score": 0.9095698189396899,
-      "support": 42722.0
-    },
-    "weighted avg": {
-      "precision": 0.999376734125392,
-      "recall": 0.9993914142596321,
-      "f1-score": 0.999382975949207,
-      "support": 42722.0
+    "hybrid_decision_gating": {
+      "precision": 0.6429,
+      "recall": 0.8514,
+      "f1_score": 0.7326,
+      "false_positive_rate": 0.000821,
+      "total_loss_usd": 2725.0,
+      "justification": "Supervised model intercepts known attack patterns with high precision, while Isolation Forest acts as an outlier step-up gate for zero-day out-of-distribution attacks."
     }
   }
 }

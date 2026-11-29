@@ -1,0 +1,114 @@
+{
+  "benchmark_summary": {
+    "dataset": "European Credit Card Fraud Detection (OpenML 1597)",
+    "total_transactions": 284807,
+    "total_frauds": 492,
+    "class_imbalance_ratio": "0.173%"
+  },
+  "hardware_environment": {
+    "machine_architecture": "AMD64",
+    "processor": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
+    "operating_system": "Windows 10",
+    "python_version": "3.11.9",
+    "numpy_version": "1.26.4",
+    "xgboost_version": "3.2.0",
+    "benchmark_timestamp": "2026-11-29T11:48:42Z"
+  },
+  "latency_benchmarks": {
+    "model_inference_latency": {
+      "mean_ms": 3.899,
+      "p50_ms": 4.24,
+      "p95_ms": 4.914,
+      "p99_ms": 5.943,
+      "min_ms": 1.939,
+      "max_ms": 8.339,
+      "iterations": 1000
+    },
+    "end_to_end_latency": {
+      "mean_ms": 4.109,
+      "p50_ms": 4.393,
+      "p95_ms": 5.261,
+      "p99_ms": 7.064,
+      "min_ms": 2.203,
+      "max_ms": 20.046,
+      "iterations": 1000
+    }
+  },
+  "batch_throughput_benchmarks": {
+    "batch_1,000_records": {
+      "workload_size": 1000,
+      "elapsed_seconds": 0.2166,
+      "throughput_txns_per_sec": 4616.5
+    },
+    "batch_5,000_records": {
+      "workload_size": 5000,
+      "elapsed_seconds": 0.2895,
+      "throughput_txns_per_sec": 17271.8
+    },
+    "batch_10,000_records": {
+      "workload_size": 10000,
+      "elapsed_seconds": 0.6151,
+      "throughput_txns_per_sec": 16256.5
+    },
+    "batch_25,000_records": {
+      "workload_size": 25000,
+      "elapsed_seconds": 1.0307,
+      "throughput_txns_per_sec": 24255.6
+    },
+    "batch_42,000_records": {
+      "workload_size": 42000,
+      "elapsed_seconds": 1.3458,
+      "throughput_txns_per_sec": 31208.5
+    }
+  },
+  "validation_strategy_comparison": {
+    "stratified_random_split": {
+      "test_samples": 42722,
+      "test_frauds": 74,
+      "pr_auc": 0.7711,
+      "roc_auc": 0.9792,
+      "optimal_f1_score": 0.8489,
+      "precision_at_optimal_threshold": 0.9077,
+      "recall_at_optimal_threshold": 0.7973,
+      "recall_at_0.1pct_fpr": 0.8514,
+      "cost_optimal_threshold": 0.0892
+    },
+    "temporal_out_of_time_split": {
+      "test_samples": 42722,
+      "test_frauds": 52,
+      "pr_auc": 0.7305,
+      "roc_auc": 0.9746,
+      "optimal_f1_score": 0.7755,
+      "precision_at_optimal_threshold": 0.8261,
+      "recall_at_optimal_threshold": 0.7308,
+      "recall_at_0.1pct_fpr": 0.75,
+      "cost_optimal_threshold": 0.0793
+    }
+  },
+  "model_architecture_comparison": {
+    "supervised_xgboost_alone": {
+      "threshold": 0.08919191919191918,
+      "precision": 0.6429,
+      "recall": 0.8514,
+      "f1_score": 0.7326,
+      "false_positive_rate": 0.000821,
+      "total_loss_usd": 2725.0
+    },
+    "unsupervised_isolation_forest_alone": {
+      "threshold": 0.7,
+      "precision": 0.1016,
+      "recall": 0.8378,
+      "f1_score": 0.1813,
+      "false_positive_rate": 0.012849,
+      "total_loss_usd": 10620.0
+    },
+    "hybrid_decision_gating": {
+      "precision": 0.6429,
+      "recall": 0.8514,
+      "f1_score": 0.7326,
+      "false_positive_rate": 0.000821,
+      "total_loss_usd": 2725.0,
+      "justification": "Supervised model intercepts known attack patterns with high precision, while Isolation Forest acts as an outlier step-up gate for zero-day out-of-distribution attacks."
+    }
+  }
+}

@@ -9,14 +9,13 @@ import sys
 import json
 import logging
 import joblib
-import pandas as pd
 import numpy as np
 
 # Add src to path
 sys.path.insert(0, os.path.dirname(__file__))
 
-from data_loader import download_or_load_dataset, split_data, PROCESSED_DIR
-from features import FraudFeatureEngineer, prepare_features_and_target
+from data_loader import load_benchmark_dataset, split_data_temporal, split_data_stratified, PROCESSED_DIR
+from features import BenchmarkFeaturePipeline
 from models import train_models, FraudRiskEngine, MODELS_DIR
 from explainability import FraudExplainer
 from evaluate import evaluate_test_set
@@ -25,23 +24,37 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(me
 logger = logging.getLogger("FraudShield.TrainPipeline")
 
 
-def run_training_pipeline() -> dict:
-    logger.info("=== STEP 1: Acquiring Benchmark Dataset ===")
-    df = download_or_load_dataset()
+def run_training_pipeline(validation_strategy: str = "temporal") -> dict:
+    """
+    Executes the training and evaluation pipeline using either temporal (out-of-time)
+    or stratified random validation.
+    """
+    logger.info("=== STEP 1: Acquiring European Benchmark Dataset ===")
+    dataset = load_benchmark_dataset()
+    X_raw = dataset["X"]
+    y_raw = dataset["y"]
+    feature_names = dataset["feature_names"]
 
-    logger.info("=== STEP 2: Stratified Train/Val/Test Split ===")
-    splits = split_data(df, test_size=0.15, val_size=0.15, random_state=42)
-    train_df = splits["train"]
-    val_df = splits["val"]
-    test_df = splits["test"]
+    logger.info(f"=== STEP 2: Performing {validation_strategy.title()} Split ===")
+    if validation_strategy == "temporal":
+        splits = split_data_temporal(X_raw, y_raw, test_size=0.15, val_size=0.15)
+    else:
+        splits = split_data_stratified(X_raw, y_raw, test_size=0.15, val_size=0.15, random_state=42)
+
+    X_train_raw = splits["train"]["X"]
+    y_train = splits["train"]["y"]
+    X_val_raw = splits["val"]["X"]
+    y_val = splits["val"]["y"]
+    X_test_raw = splits["test"]["X"]
+    y_test = splits["test"]["y"]
 
     logger.info("=== STEP 3: Feature Engineering & Preprocessing ===")
-    feature_pipeline = FraudFeatureEngineer()
-    
-    # Fit feature pipeline strictly on training data
-    X_train, y_train, _ = prepare_features_and_target(train_df, pipeline=feature_pipeline, fit=True)
-    X_val, y_val, _ = prepare_features_and_target(val_df, pipeline=feature_pipeline, fit=False)
-    X_test, y_test, _ = prepare_features_and_target(test_df, pipeline=feature_pipeline, fit=False)
+    feature_pipeline = BenchmarkFeaturePipeline()
+    feature_pipeline.fit(X_train_raw, feature_names=feature_names)
+
+    X_train = feature_pipeline.transform(X_train_raw)
+    X_val = feature_pipeline.transform(X_val_raw)
+    X_test = feature_pipeline.transform(X_test_raw)
 
     os.makedirs(MODELS_DIR, exist_ok=True)
     pipeline_path = os.path.join(MODELS_DIR, "feature_pipeline.joblib")
@@ -60,11 +73,12 @@ def run_training_pipeline() -> dict:
     explainer.save()
 
     logger.info("=== STEP 6: Rigorous Test Set Evaluation ===")
+    eval_dir = os.path.join(MODELS_DIR, "evaluation")
     metrics = evaluate_test_set(
         risk_engine=risk_engine,
         X_test=X_test,
         y_test=y_test,
-        output_dir=os.path.join(MODELS_DIR, "evaluation")
+        output_dir=eval_dir
     )
 
     logger.info("=== Training & Evaluation Pipeline Completed Successfully! ===")

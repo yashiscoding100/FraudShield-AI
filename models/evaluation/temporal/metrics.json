@@ -1,0 +1,48 @@
+{
+  "dataset": "European Credit Card Fraud Detection Benchmark (OpenML 1597)",
+  "test_sample_size": 42722,
+  "test_fraud_count": 52,
+  "pr_auc": 0.7305,
+  "roc_auc": 0.9746,
+  "optimal_f1_threshold": 0.1684,
+  "best_f1_score": 0.7755,
+  "precision_at_optimal_threshold": 0.8261,
+  "recall_at_optimal_threshold": 0.7308,
+  "recall_at_0.1pct_fpr": 0.75,
+  "cost_optimal_threshold": 0.0793,
+  "cost_fn_usd": 200.0,
+  "cost_fp_usd": 15.0,
+  "minimized_financial_cost_usd": 2825.0,
+  "confusion_matrix_optimal": {
+    "true_negatives": 42662,
+    "false_positives": 8,
+    "false_negatives": 14,
+    "true_positives": 38
+  },
+  "model_architecture_comparison": {
+    "supervised_xgboost_alone": {
+      "threshold": 0.07929292929292929,
+      "precision": 0.7222,
+      "recall": 0.75,
+      "f1_score": 0.7358,
+      "false_positive_rate": 0.000352,
+      "total_loss_usd": 2825.0
+    },
+    "unsupervised_isolation_forest_alone": {
+      "threshold": 0.7,
+      "precision": 0.0728,
+      "recall": 0.75,
+      "f1_score": 0.1327,
+      "false_positive_rate": 0.011648,
+      "total_loss_usd": 10055.0
+    },
+    "hybrid_decision_gating": {
+      "precision": 0.7222,
+      "recall": 0.75,
+      "f1_score": 0.7358,
+      "false_positive_rate": 0.000352,
+      "total_loss_usd": 2825.0,
+      "justification": "Supervised model intercepts known attack patterns with high precision, while Isolation Forest acts as an outlier step-up gate for zero-day out-of-distribution attacks."
+    }
+  }
+}
