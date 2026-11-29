@@ -20,14 +20,42 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# Add src to path
-SRC_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "src"))
-sys.path.insert(0, SRC_DIR)
+# Add src and root to path
+root_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+src_dir = os.path.join(root_dir, "src")
+for p in [src_dir, root_dir]:
+    if p not in sys.path:
+        sys.path.insert(0, p)
 
-from models import FraudRiskEngine, MODELS_DIR
-from features import BenchmarkFeaturePipeline, TelemetryFeaturePipeline
-from explainability import FraudExplainer
-from rag.engine import rag_pipeline
+import importlib
+if "features" in sys.modules and not hasattr(sys.modules["features"], "BenchmarkFeaturePipeline"):
+    try:
+        importlib.reload(sys.modules["features"])
+    except Exception:
+        pass
+
+try:
+    from models import FraudRiskEngine, MODELS_DIR
+except ImportError:
+    from src.models import FraudRiskEngine, MODELS_DIR
+
+try:
+    from explainability import FraudExplainer
+except ImportError:
+    from src.explainability import FraudExplainer
+
+try:
+    from rag.engine import rag_pipeline
+except ImportError:
+    from src.rag.engine import rag_pipeline
+
+try:
+    from features import BenchmarkFeaturePipeline, TelemetryFeaturePipeline
+except ImportError:
+    try:
+        from src.features import BenchmarkFeaturePipeline, TelemetryFeaturePipeline
+    except ImportError:
+        pass
 
 # Fluent Design System (Enterprise Theme)
 st.markdown("""

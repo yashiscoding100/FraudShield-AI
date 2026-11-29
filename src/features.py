@@ -184,3 +184,9 @@ class TelemetryFeaturePipeline:
 
 # Backwards compatibility alias
 FraudFeatureEngineer = BenchmarkFeaturePipeline
+
+__all__ = [
+    "BenchmarkFeaturePipeline",
+    "TelemetryFeaturePipeline",
+    "FraudFeatureEngineer"
+]
