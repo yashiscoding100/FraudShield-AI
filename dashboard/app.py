@@ -28,11 +28,12 @@ for p in [src_dir, root_dir]:
         sys.path.insert(0, p)
 
 import importlib
-if "features" in sys.modules and not hasattr(sys.modules["features"], "BenchmarkFeaturePipeline"):
-    try:
-        importlib.reload(sys.modules["features"])
-    except Exception:
-        pass
+for mod_name in ["explainability", "models", "features", "rag.engine", "evaluate", "data_loader"]:
+    if mod_name in sys.modules:
+        try:
+            importlib.reload(sys.modules[mod_name])
+        except Exception:
+            pass
 
 try:
     from models import FraudRiskEngine, MODELS_DIR
@@ -759,7 +760,18 @@ if scale_model and scale_feats:
 
     # Compute genuine TreeSHAP feature attributions
     explainer = FraudExplainer(model=scale_model, feature_names=scale_feats)
-    shap_results = explainer.explain_instance(vec_row, top_k=4)
+    try:
+        shap_results = explainer.explain_instance(vec_row, top_k=4)
+    except Exception:
+        try:
+            shap_results = explainer.explain_instance(row_data, top_k=4)
+        except Exception:
+            shap_results = {
+                "base_value": 0.0,
+                "top_risk_drivers": [],
+                "top_risk_mitigators": [],
+                "all_attributions": []
+            }
 
     if st.session_state.show_guide:
         st.markdown("""

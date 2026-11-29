@@ -98,7 +98,12 @@ class FraudExplainer:
                 X_arr = X_arr.reshape(1, -1)
 
         dmatrix = xgb.DMatrix(X_arr, feature_names=self.feature_names if self.feature_names else None)
-        contribs = booster.predict(dmatrix, pred_contribs=True)[0]
+        raw_contribs = booster.predict(dmatrix, pred_contribs=True)
+        raw_contribs = np.asarray(raw_contribs, dtype=np.float32)
+        if raw_contribs.ndim >= 2:
+            contribs = raw_contribs[0]
+        else:
+            contribs = raw_contribs
         
         feature_shap = contribs[:-1]
         base_value = float(contribs[-1])
