@@ -1,0 +1,49 @@
+name: Keep Streamlit App Awake 24/7
+
+on:
+  schedule:
+    # Run every 6 hours to prevent Streamlit Community Cloud sleep due to inactivity
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+jobs:
+  ping-streamlit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check HTTP status of Streamlit app
+        run: |
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" https://fraudshield-ai100.streamlit.app/)
+          echo "Root HTTP status: $STATUS"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Playwright
+        run: |
+          pip install playwright
+          playwright install chromium
+
+      - name: Visit app and wake if sleeping
+        run: |
+          python - << 'EOF'
+          from playwright.sync_api import sync_playwright
+
+          URL = "https://fraudshield-ai100.streamlit.app/"
+          with sync_playwright() as p:
+              browser = p.chromium.launch(headless=True)
+              page = browser.new_page()
+              page.goto(URL, wait_until="domcontentloaded", timeout=60000)
+              page.wait_for_timeout(8000)
+
+              # If Streamlit Cloud put the app to sleep, click the wake-up button
+              wake_btn = page.locator("button:has-text('Yes, get this app back up')")
+              if wake_btn.count() > 0:
+                  print("App was sleeping. Clicking wake-up button...")
+                  wake_btn.first.click()
+                  page.wait_for_timeout(15000)
+
+              print("Page title:", page.title())
+              browser.close()
+          EOF
