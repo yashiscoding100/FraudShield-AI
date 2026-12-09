@@ -161,8 +161,8 @@ class ComplianceRAGPipeline:
             query_parts.append("impossible travel velocity foreign IP physical infeasibility")
         if failed_pins >= 2:
             query_parts.append("card testing brute force failed pin attempts")
-        if amount >= 5000:
-            query_parts.append("Suspicious Activity Report SAR mandatory filing threshold FinCEN")
+        if amount >= 1000 or risk_tier in ["HIGH", "CRITICAL"]:
+            query_parts.append("Suspicious Activity Report SAR mandatory filing threshold FinCEN 1020.320")
 
         retrieval_query = " ".join(query_parts)
         retrieved_policies = self.retriever.retrieve(retrieval_query, top_k=3)
