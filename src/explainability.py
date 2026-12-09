@@ -31,9 +31,9 @@ FEATURE_DESCRIPTIONS = {
     "Amount_scaled": "Transaction Amount Deviation vs Baseline",
 
     # Synthetic Behavioral Telemetry Features
-    "amount": "Transaction Monetary Amount ($)",
-    "oldbalanceOrg": "Pre-Transaction Liquid Bank Balance ($)",
-    "newbalanceOrig": "Post-Transaction Remaining Balance ($)",
+    "amount": "Log-Scaled Transaction Amount (log1p $)",
+    "oldbalanceOrg": "Log-Scaled Pre-Transaction Balance (log1p $)",
+    "newbalanceOrig": "Log-Scaled Post-Transaction Balance (log1p $)",
     "balance_drain_ratio": "Account Liquidation / Capital Drain Ratio (% of savings)",
     "balance_error_orig": "Accounting Invariant Discrepancy",
     "amount_to_balance_ratio": "Monetary Outflow Relative to Available Capital",

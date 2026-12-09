@@ -95,7 +95,7 @@ st.markdown("""
     }
 
     .block-container {
-        padding-top: 1.1rem !important;
+        padding-top: 2.3rem !important;
         padding-bottom: 2.5rem !important;
         max-width: 1260px !important;
     }
@@ -186,6 +186,7 @@ st.markdown("""
         border: 1px solid var(--rbx-border);
         border-radius: 12px;
         padding: 16px 18px;
+        min-height: 112px;
         height: 100%;
         transition: border-color 0.15s ease;
     }
@@ -252,6 +253,7 @@ st.markdown("""
         border: 1px solid var(--rbx-border);
         border-radius: 8px;
         padding: 10px 12px;
+        min-height: 108px;
         height: 100%;
     }
     .rbx-tour-num {
@@ -333,10 +335,11 @@ st.markdown("""
     .rbx-code-tag {
         background-color: var(--rbx-surface-2);
         color: var(--rbx-muted);
-        padding: 1px 6px;
+        padding: 2px 7px;
         border-radius: 4px;
         font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
         font-size: 0.71rem;
+        white-space: nowrap;
     }
 
     /* Streamlit Widget Dark Overrides */
@@ -483,7 +486,7 @@ for k, v in defaults.items():
 # -----------------------------------------------------------------------------
 # 1. Top Navigation Bar
 # -----------------------------------------------------------------------------
-nav_left, nav_right = st.columns([4.2, 1])
+nav_left, nav_right = st.columns([5.2, 1.1])
 with nav_left:
     st.markdown("""
     <div class="rbx-nav">
@@ -502,7 +505,7 @@ with nav_left:
     """, unsafe_allow_html=True)
 
 with nav_right:
-    tour_label = "Hide Guide" if st.session_state.show_guide else "Show Guide"
+    tour_label = "Hide" if st.session_state.show_guide else "Guide"
     if st.button(f"🧭 {tour_label}", key="toggle_tour_btn", use_container_width=True):
         st.session_state.show_guide = not st.session_state.show_guide
         st.rerun()
@@ -597,24 +600,24 @@ st.markdown("<div style='font-size:0.74rem; font-weight:700; color:#9EA4B0; text
 p1, p2, p3, p4 = st.columns(4)
 
 with p1:
-    if st.button("🚨 Account Takeover ($4.9K)", key="btn_ato", use_container_width=True):
-        st.session_state.update({"amt": 4900.0, "bal": 5000.0, "type": "TRANSFER", "dist": 3200.0, "pins": 2, "vel": 6, "hour": 3, "scenario_name": "Account Takeover (ATO)"})
+    if st.button("🚨 ATO ($4.9K)", key="btn_ato", use_container_width=True):
+        st.session_state.update({"amt": 4900.0, "bal": 5000.0, "type": "TRANSFER", "dist": 3200.0, "pins": 2, "vel": 6, "hour": 3, "scenario_name": "ATO Preset"})
 with p2:
-    if st.button("🤖 Card Testing Bot ($2.1K)", key="btn_bot", use_container_width=True):
-        st.session_state.update({"amt": 2100.0, "bal": 3500.0, "type": "CASH_OUT", "dist": 1400.0, "pins": 3, "vel": 8, "hour": 4, "scenario_name": "Card Testing Bot"})
+    if st.button("🤖 Card Bot ($2.1K)", key="btn_bot", use_container_width=True):
+        st.session_state.update({"amt": 2100.0, "bal": 3500.0, "type": "CASH_OUT", "dist": 1400.0, "pins": 3, "vel": 8, "hour": 4, "scenario_name": "Card Bot Preset"})
 with p3:
-    if st.button("✅ Routine Purchase ($45)", key="btn_lunch", use_container_width=True):
-        st.session_state.update({"amt": 45.0, "bal": 2800.0, "type": "PAYMENT", "dist": 3.5, "pins": 0, "vel": 1, "hour": 13, "scenario_name": "Routine In-Store Purchase"})
+    if st.button("✅ Routine ($45)", key="btn_lunch", use_container_width=True):
+        st.session_state.update({"amt": 45.0, "bal": 2800.0, "type": "PAYMENT", "dist": 3.5, "pins": 0, "vel": 1, "hour": 13, "scenario_name": "Routine Preset"})
 with p4:
-    if st.button("✈️ Travel Booking ($850)", key="btn_flight", use_container_width=True):
-        st.session_state.update({"amt": 850.0, "bal": 6200.0, "type": "PAYMENT", "dist": 12.0, "pins": 0, "vel": 1, "hour": 16, "scenario_name": "High-Value Travel Booking"})
+    if st.button("✈️ Travel ($850)", key="btn_flight", use_container_width=True):
+        st.session_state.update({"amt": 850.0, "bal": 6200.0, "type": "PAYMENT", "dist": 12.0, "pins": 0, "vel": 1, "hour": 16, "scenario_name": "Travel Preset"})
 
 st.write("")
 
 # -----------------------------------------------------------------------------
 # 5. Main Studio Split: Simulator Controls (Left) + Live Verdict & TreeSHAP (Right)
 # -----------------------------------------------------------------------------
-col_left, col_right = st.columns([1.0, 1.35], gap="medium")
+col_left, col_right = st.columns([1.1, 1.3], gap="medium")
 
 with col_left:
     st.markdown(f"""
@@ -630,14 +633,14 @@ with col_left:
     c_a, c_b = st.columns(2)
     with c_a:
         amt_val = st.number_input("Amount ($)", min_value=1.0, max_value=100000.0, value=float(st.session_state.amt), step=50.0, help="Dollar amount being charged.")
-        dist_val = st.number_input("Distance from Home (km)", min_value=0.0, max_value=25000.0, value=float(st.session_state.dist), step=25.0, help=">800 km triggers Impossible Travel.")
-        pins_val = st.number_input("Failed PIN Attempts", min_value=0, max_value=5, value=int(st.session_state.pins), step=1, help="2+ wrong PINs signals brute-force.")
+        dist_val = st.number_input("Distance (km)", min_value=0.0, max_value=25000.0, value=float(st.session_state.dist), step=25.0, help=">800 km triggers Impossible Travel.")
+        pins_val = st.number_input("Failed PINs", min_value=0, max_value=5, value=int(st.session_state.pins), step=1, help="2+ wrong PINs signals brute-force.")
     with c_b:
-        bal_val = st.number_input("Account Balance ($)", min_value=1.0, max_value=250000.0, value=float(st.session_state.bal), step=100.0, help="Customer available balance.")
+        bal_val = st.number_input("Balance ($)", min_value=1.0, max_value=250000.0, value=float(st.session_state.bal), step=100.0, help="Customer available balance.")
         type_options = ["TRANSFER", "PAYMENT", "CASH_OUT", "DEBIT", "CASH_IN"]
         type_idx = type_options.index(st.session_state.type) if st.session_state.type in type_options else 0
         type_val = st.selectbox("Channel", type_options, index=type_idx, help="TRANSFER & CASH_OUT carry highest liquidation risk.")
-        vel_val = st.number_input("1-Hour Velocity (Txns)", min_value=0, max_value=25, value=int(st.session_state.vel), step=1, help="Rapid purchases in last 60 minutes.")
+        vel_val = st.number_input("Velocity (1h)", min_value=0, max_value=25, value=int(st.session_state.vel), step=1, help="Rapid purchases in last 60 minutes.")
 
     hour_val = st.slider("Transaction Hour (UTC)", 0, 23, int(st.session_state.hour), help="Off-hours (01:00–05:00 UTC) carry higher risk.")
     run_btn = st.button("Evaluate Transaction", type="primary", use_container_width=True)
@@ -840,7 +843,7 @@ if scale_model and scale_feats:
         a1, a2 = st.columns(2)
         with a1:
             st.markdown("""
-            <div class="rbx-card" style="margin-top:10px;">
+            <div class="rbx-card" style="margin-top:10px; min-height:175px;">
                 <div class="rbx-card-title">1. European Credit Card Benchmark (OpenML 1597)</div>
                 <div style="font-size:0.78rem; color:#9EA4B0; line-height:1.5;">
                     &bull; <strong>284,807 transactions</strong> (492 frauds, 0.172% imbalance) over 48 hours.<br/>
@@ -852,7 +855,7 @@ if scale_model and scale_feats:
             """, unsafe_allow_html=True)
         with a2:
             st.markdown("""
-            <div class="rbx-card" style="margin-top:10px;">
+            <div class="rbx-card" style="margin-top:10px; min-height:175px;">
                 <div class="rbx-card-title">2. Synthetic Behavioral Telemetry (PaySim Stream)</div>
                 <div style="font-size:0.78rem; color:#9EA4B0; line-height:1.5;">
                     &bull; <strong>Purpose:</strong> Demonstrates live banking risk signals in the simulator.<br/>

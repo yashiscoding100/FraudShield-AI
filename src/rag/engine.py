@@ -240,6 +240,7 @@ class ComplianceRAGPipeline:
         # 3. Format Source Citations
         citations = []
         for p in retrieved_policies:
+            clean_excerpt = p["text"][:220].replace("**", "").replace("\n", " ").strip() + "..."
             citations.append({
                 "document": p["doc_title"],
                 "document_id": p["doc_id"],
@@ -247,7 +248,7 @@ class ComplianceRAGPipeline:
                 "authority": p["authority"],
                 "section": p["section_title"],
                 "relevance": f"{p['relevance_score']*100:.1f}%",
-                "verbatim_excerpt": p["text"][:220] + "..."
+                "verbatim_excerpt": clean_excerpt
             })
 
         # 4. Generate Procedural Timelines
@@ -256,6 +257,12 @@ class ComplianceRAGPipeline:
                 "• Immediate (T+0): Place temporary security hold on outbound transfers (SOP-SEC-ATO-2024).",
                 "• T+10 Business Days: Resolve customer inquiry & investigate unauthorized debit under Regulation E (12 CFR Part 1005).",
                 f"• {deadline}: Review and file finalized FinCEN Form 111 (31 CFR § 1020.320)."
+            ]
+        elif risk_tier in ["HIGH", "CRITICAL"]:
+            timelines = [
+                "• Immediate (T+0): Payment blocked / temporary security hold placed (SOP-SEC-ATO-2024).",
+                "• AML Aggregation Ledger: Below $5,000 mandatory SAR threshold; retained for cumulative pattern monitoring (31 CFR § 1020.320).",
+                "• T+10 Business Days: Resolve any cardholder dispute under Regulation E (12 CFR Part 1005)."
             ]
         else:
             timelines = [
