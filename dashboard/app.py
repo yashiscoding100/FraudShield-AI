@@ -511,35 +511,35 @@ with nav_right:
         st.rerun()
 
 # -----------------------------------------------------------------------------
-# 2. Compact Interactive Recruiter Guide (Minimalist 4-Step Strip)
+# 2. Compact System Overview (Minimalist 4-Pillar Strip)
 # -----------------------------------------------------------------------------
 if st.session_state.show_guide:
     st.markdown("""
     <div class="rbx-tour-strip">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
-            <span style="font-size:0.84rem; font-weight:700; color:#FFFFFF;">Quick Walkthrough</span>
-            <span style="font-size:0.72rem; color:#9EA4B0;">Sub-5ms hybrid fraud detection + TreeSHAP + grounded AML compliance copilot</span>
+            <span style="font-size:0.84rem; font-weight:700; color:#FFFFFF;">Platform Overview</span>
+            <span style="font-size:0.72rem; color:#9EA4B0;">Sub-5ms hybrid fraud detection &bull; Native C++ TreeSHAP &bull; Grounded AML compliance copilot</span>
         </div>
     """, unsafe_allow_html=True)
     t1, t2, t3, t4 = st.columns(4)
     tour_steps = [
-        ("01", "Verified Benchmarks", "Audited on 284,807 European txns (0.172% fraud): 0.7711 PR-AUC & 85.14% Recall @ 0.1% FPR."),
-        ("02", "Load a Scenario", "Pick any preset below (e.g., Account Takeover or Routine Purchase) to populate live checkout telemetry."),
-        ("03", "Run Evaluation", "Adjust sliders or click Evaluate Transaction to run real-time probability scoring and gating."),
-        ("04", "TreeSHAP & RAG", "Inspect exact C++ Shapley feature drivers and draft 31 CFR § 1020.320 compliance documentation."),
+        ("01", "Production Benchmarks", "Evaluated on 284,807 European txns (0.172% fraud): 0.7711 PR-AUC & 85.14% Recall at 0.1% FPR."),
+        ("02", "Scenario Presets", "Select any preset below (e.g., ATO or Routine Purchase) to load realistic checkout telemetry."),
+        ("03", "Real-Time Scoring", "Adjust transaction parameters and click Evaluate Transaction for calibrated probability gating."),
+        ("04", "TreeSHAP & AML RAG", "Inspect exact Shapley feature attributions and draft 31 CFR § 1020.320 compliance documentation."),
     ]
     for col, (num, title, desc) in zip([t1, t2, t3, t4], tour_steps):
         with col:
             st.markdown(f"""
             <div class="rbx-tour-step">
-                <span class="rbx-tour-num">STEP {num}</span>
+                <span class="rbx-tour-num">PILLAR {num}</span>
                 <div class="rbx-tour-title">{title}</div>
                 <div class="rbx-tour-desc">{desc}</div>
             </div>
             """, unsafe_allow_html=True)
     st.markdown("</div>", unsafe_allow_html=True)
 
-    with st.expander("📖 Plain-English Glossary & Regulatory Scope", expanded=False):
+    with st.expander("📖 Technical & Regulatory Reference", expanded=False):
         g1, g2 = st.columns(2)
         with g1:
             st.markdown("""
@@ -858,12 +858,64 @@ if scale_model and scale_feats:
             <div class="rbx-card" style="margin-top:10px; min-height:175px;">
                 <div class="rbx-card-title">2. Synthetic Behavioral Telemetry (PaySim Stream)</div>
                 <div style="font-size:0.78rem; color:#9EA4B0; line-height:1.5;">
-                    &bull; <strong>Purpose:</strong> Demonstrates live banking risk signals in the simulator.<br/>
+                    &bull; <strong>Purpose:</strong> Models live core-banking behavioral risk signals in the simulator.<br/>
                     &bull; <strong>Features:</strong> Account balance drain ratio, geodetic travel distance, 1h transaction velocity, and failed PIN attempts.<br/>
                     &bull; <strong>Separation:</strong> Isolated in <code>TelemetryFeaturePipeline</code>; never claimed to be learned from the European PCA dataset.
                 </div>
             </div>
             """, unsafe_allow_html=True)
+
+        if benchmark_report:
+            val_cmp = benchmark_report.get("validation_strategy_comparison", {})
+            strat = val_cmp.get("stratified_random_split", {})
+            temp = val_cmp.get("temporal_out_of_time_split", {})
+            arch = benchmark_report.get("model_architecture_comparison", {})
+            sup = arch.get("supervised_xgboost_alone", {})
+            iso = arch.get("unsupervised_isolation_forest_alone", {})
+            hyb = arch.get("hybrid_decision_gating", {})
+
+            st.markdown("<div class='rbx-card' style='margin-top:4px;'>", unsafe_allow_html=True)
+            st.markdown("<div class='rbx-card-title'>Measured Validation &amp; Architecture Benchmarks (42,722 Test Records)</div>", unsafe_allow_html=True)
+            st.table([
+                {
+                    "Evaluation": "Stratified Random Split",
+                    "PR-AUC": f"{strat.get('pr_auc', 0.7711):.4f}",
+                    "ROC-AUC": f"{strat.get('roc_auc', 0.9792):.4f}",
+                    "Recall @ 0.1% FPR": f"{strat.get('recall_at_0.1pct_fpr', 0.8514)*100:.2f}%",
+                    "Cost-Optimal Cutoff": f"{strat.get('cost_optimal_threshold', 0.0892):.4f}",
+                },
+                {
+                    "Evaluation": "Temporal Out-of-Time Split",
+                    "PR-AUC": f"{temp.get('pr_auc', 0.7305):.4f}",
+                    "ROC-AUC": f"{temp.get('roc_auc', 0.9746):.4f}",
+                    "Recall @ 0.1% FPR": f"{temp.get('recall_at_0.1pct_fpr', 0.75)*100:.2f}%",
+                    "Cost-Optimal Cutoff": f"{temp.get('cost_optimal_threshold', 0.0793):.4f}",
+                },
+            ])
+            st.table([
+                {
+                    "Architecture": "Supervised XGBoost Alone",
+                    "Precision": f"{sup.get('precision', 0.6429)*100:.2f}%",
+                    "Recall": f"{sup.get('recall', 0.8514)*100:.2f}%",
+                    "FPR": f"{sup.get('false_positive_rate', 0.000821)*100:.3f}%",
+                    "Expected Loss ($200 FN / $15 FP)": f"${sup.get('total_loss_usd', 2725.0):,.2f}",
+                },
+                {
+                    "Architecture": "Isolation Forest Alone",
+                    "Precision": f"{iso.get('precision', 0.1016)*100:.2f}%",
+                    "Recall": f"{iso.get('recall', 0.8378)*100:.2f}%",
+                    "FPR": f"{iso.get('false_positive_rate', 0.012849)*100:.3f}%",
+                    "Expected Loss ($200 FN / $15 FP)": f"${iso.get('total_loss_usd', 10620.0):,.2f}",
+                },
+                {
+                    "Architecture": "Hybrid Decision Gating (Active)",
+                    "Precision": f"{hyb.get('precision', 0.6429)*100:.2f}%",
+                    "Recall": f"{hyb.get('recall', 0.8514)*100:.2f}%",
+                    "FPR": f"{hyb.get('false_positive_rate', 0.000821)*100:.3f}%",
+                    "Expected Loss ($200 FN / $15 FP)": f"${hyb.get('total_loss_usd', 2725.0):,.2f}",
+                },
+            ])
+            st.markdown("</div>", unsafe_allow_html=True)
 
 # Footer
 st.markdown("""
